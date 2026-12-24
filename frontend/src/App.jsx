@@ -6,10 +6,10 @@ const API_URL =
   import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/chat";
 
 const suggestions = [
-  "Tell me about Ayush's projects",
-  "What is Ayush's work experience?",
-  "What are Ayush's technical skills?",
-  "Tell me about Ayush's education",
+  "Tell me about Pankaj's professional experience",
+  "What Oracle technologies does Pankaj know?",
+  "Tell me about his experience at Accenture",
+  "Explain his Oracle Integration Cloud experience",
 ];
 
 function Icon({ name, size = 18 }) {
@@ -72,15 +72,22 @@ function Message({ message, isStreaming }) {
 
       <div className="message-body">
         <div className="message-meta">
-          <span>{assistant ? "EVA" : "You"}</span>
+          <span>{assistant ? "EVALINE" : "You"}</span>
           {assistant && <span className="meta-label">PERSONAL AI</span>}
         </div>
 
-        <div className={`message-bubble ${assistant ? "eva-bubble" : "user-bubble"}`}>
+        <div
+          className={`message-bubble ${
+            assistant ? "eva-bubble" : "user-bubble"
+          }`}
+        >
           {message.content ? (
             <div className="message-text">{message.content}</div>
           ) : isStreaming ? (
-            <div className="typing-indicator" aria-label="EVA is responding">
+            <div
+              className="typing-indicator"
+              aria-label="Evaline is responding"
+            >
               <span />
               <span />
               <span />
@@ -101,7 +108,9 @@ function Message({ message, isStreaming }) {
 export default function App() {
   const [theme, setTheme] = useState(() => {
     try {
-      return localStorage.getItem("eva-theme") === "dark" ? "dark" : "light";
+      return localStorage.getItem("evaline-theme") === "dark"
+        ? "dark"
+        : "light";
     } catch {
       return "light";
     }
@@ -119,14 +128,17 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem("eva-theme", theme);
+      localStorage.setItem("evaline-theme", theme);
     } catch {
       // Theme still works when local storage is unavailable.
     }
   }, [theme]);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    endRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "end",
+    });
   }, [messages]);
 
   useEffect(() => {
@@ -136,16 +148,19 @@ export default function App() {
   function startNewChat() {
     abortRef.current?.abort();
     abortRef.current = null;
+
     setMessages([]);
     setInput("");
     setError("");
     setIsLoading(false);
     setHasStarted(false);
+
     textareaRef.current?.focus();
   }
 
   async function sendMessage(text = input) {
     const question = text.trim();
+
     if (!question || isLoading) return;
 
     setError("");
@@ -154,13 +169,22 @@ export default function App() {
     setIsLoading(true);
 
     const assistantId = `${Date.now()}-assistant`;
+
     const controller = new AbortController();
     abortRef.current = controller;
 
     setMessages((previous) => [
       ...previous,
-      { id: `${Date.now()}-user`, role: "user", content: question },
-      { id: assistantId, role: "assistant", content: "" },
+      {
+        id: `${Date.now()}-user`,
+        role: "user",
+        content: question,
+      },
+      {
+        id: assistantId,
+        role: "assistant",
+        content: "",
+      },
     ]);
 
     try {
@@ -176,33 +200,46 @@ export default function App() {
 
       if (!response.ok) {
         let detail = "";
+
         try {
           const body = await response.json();
           detail = body.detail || body.message || "";
         } catch {
           // Response might not be JSON.
         }
-        throw new Error(detail || `Request failed (${response.status}).`);
+
+        throw new Error(
+          detail || `Request failed (${response.status}).`
+        );
       }
 
       if (!response.body) {
-        throw new Error("The server did not provide a streaming response.");
+        throw new Error(
+          "The server did not provide a streaming response."
+        );
       }
 
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
+
       let accumulated = "";
 
       while (true) {
         const { value, done } = await reader.read();
+
         if (done) break;
 
-        accumulated += decoder.decode(value, { stream: true });
+        accumulated += decoder.decode(value, {
+          stream: true,
+        });
 
         setMessages((previous) =>
           previous.map((message) =>
             message.id === assistantId
-              ? { ...message, content: accumulated }
+              ? {
+                  ...message,
+                  content: accumulated,
+                }
               : message
           )
         );
@@ -216,7 +253,8 @@ export default function App() {
             ? {
                 ...message,
                 content:
-                  accumulated || "I couldn't generate a response. Please try again.",
+                  accumulated ||
+                  "I couldn't generate a response. Please try again.",
               }
             : message
         )
@@ -226,13 +264,14 @@ export default function App() {
 
       setError(
         err.message ||
-          "Couldn't connect to EVA. Check that your backend is running."
+          "Couldn't connect to Evaline. Check that your backend is running."
       );
 
       setMessages((previous) =>
         previous.filter(
           (message) =>
-            message.id !== assistantId || message.content.trim() !== ""
+            message.id !== assistantId ||
+            message.content.trim() !== ""
         )
       );
     } finally {
@@ -258,18 +297,26 @@ export default function App() {
   return (
     <div className={`eva-app ${theme}`}>
       <header className="topbar">
-        <button className="brand" onClick={startNewChat} aria-label="EVA home">
-          <span className="brand-symbol">e<span>.</span></span>
-          <span className="brand-title">EVA</span>
+        <button
+          className="brand"
+          onClick={startNewChat}
+          aria-label="Evaline home"
+        >
+          <span className="brand-symbol">
+            e<span>.</span>
+          </span>
+          <span className="brand-title">EVALINE</span>
         </button>
 
         <div className="header-right">
-          <span className="header-caption">AYUSH'S PERSONAL AI</span>
+          <span className="header-caption">
+            PANKAJ'S PERSONAL AI
+          </span>
 
           <a
             className="resume-button"
             href="/resume.pdf"
-            download="Ayush-Kumar-Sinha-Resume.pdf"
+            download="Pankaj-Kumar-Resume.pdf"
           >
             <Icon name="download" size={16} />
             <span>Download résumé</span>
@@ -277,11 +324,22 @@ export default function App() {
 
           <button
             className="theme-button"
-            onClick={() => setTheme((value) => value === "light" ? "dark" : "light")}
-            aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
-            title={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+            onClick={() =>
+              setTheme((value) =>
+                value === "light" ? "dark" : "light"
+              )
+            }
+            aria-label={`Switch to ${
+              theme === "light" ? "dark" : "light"
+            } mode`}
+            title={`Switch to ${
+              theme === "light" ? "dark" : "light"
+            } mode`}
           >
-            <Icon name={theme === "light" ? "moon" : "sun"} size={17} />
+            <Icon
+              name={theme === "light" ? "moon" : "sun"}
+              size={17}
+            />
           </button>
         </div>
       </header>
@@ -294,16 +352,20 @@ export default function App() {
           </div>
 
           <div className="hero-copy">
-            <p className="hero-overline">HELLO, I'M AYUSH'S AI ASSISTANT</p>
+            <p className="hero-overline">
+              HELLO, I'M PANKAJ'S AI ASSISTANT
+            </p>
+
             <h1>
               Get to know
               <br />
-              <span>Ayush.</span>
+              <span>Pankaj.</span>
             </h1>
+
             <p className="hero-description">
-              A conversation is better than a résumé alone. Ask EVA about
-              Ayush's experience, projects, technical skills, and the work
-              he's passionate about.
+              A conversation is better than a résumé alone.
+              Ask Evaline about Pankaj's Oracle Cloud experience,
+              professional journey, technical skills, and projects.
             </p>
           </div>
 
@@ -312,21 +374,24 @@ export default function App() {
               className="chat-cta"
               onClick={() => {
                 textareaRef.current?.focus();
-                document.querySelector(".chat-panel")?.scrollIntoView({
-                  behavior: "smooth",
-                  block: "center",
-                });
+
+                document
+                  .querySelector(".chat-panel")
+                  ?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center",
+                  });
               }}
             >
               <Icon name="message" size={17} />
-              Talk to EVA
+              Talk to Evaline
               <Icon name="arrow" size={15} />
             </button>
 
             <a
               className="resume-text-link"
               href="/resume.pdf"
-              download="Ayush-Kumar-Sinha-Resume.pdf"
+              download="Pankaj-Kumar-Resume.pdf"
             >
               View résumé <Icon name="arrow" size={14} />
             </a>
@@ -334,12 +399,18 @@ export default function App() {
 
           <div className="profile-card">
             <div className="profile-card-top">
-              <div className="profile-monogram">AS</div>
+              <div className="profile-monogram">PK</div>
+
               <div className="profile-card-heading">
-                <span className="card-eyebrow">CANDIDATE PROFILE</span>
-                <h2>Ayush Kumar Sinha</h2>
-                <p>Software Development · Computer Science</p>
+                <span className="card-eyebrow">
+                  CANDIDATE PROFILE
+                </span>
+
+                <h2>Pankaj Kumar</h2>
+
+                <p>Oracle Cloud · Application Development</p>
               </div>
+
               <div className="profile-card-badge">01</div>
             </div>
 
@@ -347,22 +418,30 @@ export default function App() {
 
             <div className="profile-facts">
               <div>
-                <span className="fact-label">FOCUS</span>
-                <span className="fact-value">Software Engineering</span>
+                <span className="fact-label">EXPERIENCE</span>
+                <span className="fact-value">
+                  3+ Years
+                </span>
               </div>
+
               <div>
                 <span className="fact-label">TOOLKIT</span>
-                <span className="fact-value">Java · Spring · React</span>
+                <span className="fact-value">
+                  APEX · VBCS · OIC
+                </span>
               </div>
+
               <div>
-                <span className="fact-label">DISCOVER</span>
-                <span className="fact-value">Projects & experience</span>
+                <span className="fact-label">SPECIALIZATION</span>
+                <span className="fact-value">
+                  Oracle Cloud Technologies
+                </span>
               </div>
             </div>
 
             <div className="profile-card-bottom">
               <span className="mini-status" />
-              <span>Ask EVA. Explore the details.</span>
+              <span>Ask Evaline. Explore the details.</span>
               <Icon name="arrow" size={15} />
             </div>
           </div>
@@ -373,16 +452,23 @@ export default function App() {
           </div>
         </section>
 
-        <section className="chat-panel" aria-label="Conversation with EVA">
+        <section
+          className="chat-panel"
+          aria-label="Conversation with Evaline"
+        >
           <div className="chat-panel-header">
             <div className="eva-identity">
               <div className="eva-avatar">
                 e<span>.</span>
                 <i />
               </div>
+
               <div>
-                <h2>EVA</h2>
-                <p><span className="online-dot" /> Ayush's personal AI assistant</p>
+                <h2>EVALINE</h2>
+                <p>
+                  <span className="online-dot" />
+                  Pankaj's personal AI assistant
+                </p>
               </div>
             </div>
 
@@ -398,7 +484,9 @@ export default function App() {
 
           <div className="chat-intro-strip">
             <Icon name="sparkles" size={16} />
-            <span>Curious about Ayush? You're in the right place.</span>
+            <span>
+              Curious about Pankaj? You're in the right place.
+            </span>
           </div>
 
           <div className="chat-content" aria-live="polite">
@@ -407,11 +495,18 @@ export default function App() {
                 <div className="welcome-symbol">
                   <Icon name="message" size={22} />
                 </div>
-                <span className="welcome-eyebrow">LET'S START HERE</span>
-                <h3>What would you like to know about Ayush?</h3>
+
+                <span className="welcome-eyebrow">
+                  LET'S START HERE
+                </span>
+
+                <h3>
+                  What would you like to know about Pankaj?
+                </h3>
+
                 <p>
-                  Choose a question to start, or ask anything about his
-                  professional journey.
+                  Choose a question to start, or ask anything
+                  about his professional journey.
                 </p>
 
                 <div className="suggestions">
@@ -425,7 +520,11 @@ export default function App() {
                       <span className="suggestion-index">
                         0{index + 1}
                       </span>
-                      <span className="suggestion-text">{suggestion}</span>
+
+                      <span className="suggestion-text">
+                        {suggestion}
+                      </span>
+
                       <Icon name="arrow" size={15} />
                     </button>
                   ))}
@@ -433,23 +532,27 @@ export default function App() {
               </div>
             )}
 
-            {hasStarted && messages.map((message) => (
-              <Message
-                key={message.id}
-                message={message}
-                isStreaming={
-                  isLoading &&
-                  message.role === "assistant" &&
-                  message.id === messages[messages.length - 1]?.id
-                }
-              />
-            ))}
+            {hasStarted &&
+              messages.map((message) => (
+                <Message
+                  key={message.id}
+                  message={message}
+                  isStreaming={
+                    isLoading &&
+                    message.role === "assistant" &&
+                    message.id ===
+                      messages[messages.length - 1]?.id
+                  }
+                />
+              ))}
 
             {error && (
               <div className="error-message" role="alert">
                 <strong>Unable to connect</strong>
                 <p>{error}</p>
-                <button onClick={() => setError("")}>Dismiss</button>
+                <button onClick={() => setError("")}>
+                  Dismiss
+                </button>
               </div>
             )}
 
@@ -461,12 +564,14 @@ export default function App() {
               <textarea
                 ref={textareaRef}
                 value={input}
-                onChange={(event) => setInput(event.target.value)}
+                onChange={(event) =>
+                  setInput(event.target.value)
+                }
                 onKeyDown={handleKeyDown}
-                placeholder="Ask about Ayush..."
+                placeholder="Ask about Pankaj..."
                 rows={1}
                 disabled={isLoading}
-                aria-label="Ask EVA about Ayush"
+                aria-label="Ask Evaline about Pankaj"
               />
 
               {isLoading ? (
@@ -492,8 +597,13 @@ export default function App() {
             </form>
 
             <div className="composer-footer">
-              <span>ENTER TO SEND <i /> SHIFT + ENTER FOR NEW LINE</span>
-              <span className="composer-brand"><span /> POWERED BY EVA</span>
+              <span>
+                ENTER TO SEND <i /> SHIFT + ENTER FOR NEW LINE
+              </span>
+
+              <span className="composer-brand">
+                <span /> POWERED BY EVALINE
+              </span>
             </div>
           </div>
         </section>
@@ -502,13 +612,18 @@ export default function App() {
       <footer className="site-footer">
         <div className="footer-brand">
           <span className="footer-logo">e.</span>
-          <span>Personal profile of Ayush Kumar Sinha</span>
+          <span>Personal profile of Pankaj Kumar</span>
         </div>
+
         <div className="footer-links">
-          <a href="/resume.pdf" download="Ayush-Kumar-Sinha-Resume.pdf">
+          <a
+            href="/resume.pdf"
+            download="Pankaj-Kumar-Resume.pdf"
+          >
             Résumé <Icon name="arrow" size={12} />
           </a>
-          <span>© {new Date().getFullYear()} EVA</span>
+
+          <span>© {new Date().getFullYear()} Evaline</span>
         </div>
       </footer>
     </div>
